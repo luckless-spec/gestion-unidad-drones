@@ -1,5 +1,5 @@
 // Guarda la app en el dispositivo para abrirla sin cobertura. Solo la app: aquí no hay datos. Se genera con herramientas/version.mjs.
-const CACHE = 'gestion-udr-33288f1860';
+const CACHE = 'gestion-udr-bd1d8c29c1';
 const FILES = [
  "./",
  "css/app.css",

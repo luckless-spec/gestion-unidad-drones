@@ -49,16 +49,6 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
-const ICON = {
-  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
-};
-function icon(name) {
-  const t = document.createElement('template');
-  t.innerHTML = ICON[name];
-  return t.content.firstChild;
-}
-
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const fmtDateTime = (iso) => {
   const d = new Date(iso);
@@ -144,9 +134,10 @@ function closeDetail() {
 function render() {
   document.querySelectorAll('.tabs [role="tab"]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.view === ui.view)));
   document.querySelector('.tabs [data-view="pilots"]').setAttribute('aria-selected', String(ui.view === 'pilots' || ui.view === 'acu'));
-  $('#title').textContent = { inicio: 'Unidad de Drones', pilots: 'Pilotos', acu: 'ACU y ACA', drones: 'Drones', patrullas: 'Patrullas', data: 'Datos' }[ui.view];
   const flota = ui.view === 'drones';
   $('#flota').hidden = !flota;
+  $('#estado').hidden = !flota;
+  $('#subtitle').hidden = flota;
   main.hidden = flota;
   main.replaceChildren();
   if (state && (ui.view === 'pilots' || ui.view === 'acu')) {
@@ -256,7 +247,7 @@ function renderPilotList(container, today) {
     }, SORTS.map(([v, label]) => h('option', { value: v, selected: ui.sort === v }, label)))));
   const grouped = ui.chip === 'unidad' && !ui.query.trim();
   const ul = grouped ? h('div', {}, patrolGroups(list, today)) : h('ul', { class: 'cards' }, list.map(p => pilotCard(p, today)));
-  const empty = list.length ? null : h('div', { class: 'empty' }, h('p', { text: state.pilots.length ? 'Ningún piloto cumple estos filtros.' : 'Todavía no hay pilotos. Añade el primero con el botón +.' }));
+  const empty = list.length ? null : h('div', { class: 'empty' }, h('p', { text: state.pilots.length ? 'Ningún piloto cumple estos filtros.' : 'Todavía no hay pilotos. Añade el primero con «Añadir piloto».' }));
   container.replaceChildren(head, ul, empty || '');
 }
 
@@ -299,11 +290,10 @@ function renderPilots() {
       class: 'chip', 'aria-pressed': String(ui.chip === key), dataset: { chip: key },
       onclick: () => { ui.chip = key; ui.query = ''; render(); },
     }, label)))));
-  main.append(listBox);
+  main.append(h('button', { class: 'btn primary', onclick: newPilotDialog }, 'Añadir piloto'), listBox);
   renderPilotList(listBox, today);
   const pressed = main.querySelector('.chips [aria-pressed="true"]');
   if (pressed && pressed.offsetLeft > window.innerWidth / 2) pressed.parentElement.scrollLeft = pressed.offsetLeft - 12;
-  main.append(h('button', { class: 'fab', 'aria-label': 'Añadir piloto', onclick: newPilotDialog }, icon('plus')));
 }
 
 // ---------- ficha de piloto ----------
@@ -324,10 +314,11 @@ function renderPilotDetail(p) {
   }[p.status];
   const seg = [[STATUS.ACTIVO, 'Puede volar'], [STATUS.SIN_TITULOS, 'Sin títulos'], [STATUS.BAJA, 'Baja']];
   const bar = h('div', { class: 'detail-bar' },
-    h('button', { class: 'back', 'aria-label': 'Volver', onclick: closeDetail }, icon('back'), 'Volver'),
+    h('button', { class: 'back', onclick: closeDetail }, 'Cerrar'),
     h('div', { class: 'detail-name' },
       h('h2', { id: 'detail-title' }, h('button', { class: 'name-btn', 'aria-label': `Cambiar nombre de ${p.name}`, onclick: () => nameDialog(p, 'pilot') }, p.name)),
-      p.unit.trim() ? h('img', { class: 'udr-logo', src: UDR_LOGO, alt: 'Unidad de Drones', width: 52, height: 52 }) : null),
+      p.unit.trim() ? h('img', { class: 'udr-logo', src: UDR_LOGO, alt: 'Unidad de Drones', width: 40, height: 40 }) : null));
+  const cabecera = h('div', { class: 'detail-top' },
     p.notes.name ? h('p', { class: 'name-note', text: `Nota: ${p.notes.name}` }) : null,
     h('div', { class: 'seg', role: 'group', 'aria-label': 'Estado' }, seg.map(([key, label]) => h('button', {
       'aria-pressed': String(p.status === key), dataset: { status: key },
@@ -353,7 +344,7 @@ function renderPilotDetail(p) {
     return row(c);
   });
 
-  detailEl.replaceChildren(bar,
+  detailEl.replaceChildren(bar, cabecera,
     h('div', { class: 'group' }, h('h3', { text: 'Unidad de Drones' }), h('div', { class: 'rows' },
       fieldRow('Patrulla', p.unit.trim() ? { t: 's', v: p.unit } : null, { display: patrolLabel(p.unit), note: p.notes.unit, onclick: () => patrolDialog(p) }))),
     groups.cert.length ? h('div', { class: 'group' }, h('h3', { text: 'Certificados' }), h('div', { class: 'rows' }, groups.cert.map(row))) : null,
@@ -381,15 +372,14 @@ function renderAcu() {
       h('div', { class: 'top' }, h('span', { class: 'who', text: p.name })),
       h('div', { class: 'acu-dates' }, state.acuColumns.filter(c => p.values[c.id]).map(c => h('span', { text: `${shortHeader(c.header)}: ${valueText(p.values[c.id])}` }))),
       (p.nameNote || Object.keys(p.cellNotes).length) ? h('div', { class: 'tags' }, h('span', { class: 'tag note', text: 'Con notas' })) : null)));
-  main.append(h('div', { class: 'list-head' }, h('span', { text: 'Responsables de seguridad operacional' })));
-  main.append(list.length ? h('ul', { class: 'cards' }, list) : h('div', { class: 'empty' }, h('p', { text: 'Todavía no hay nadie. Añade a la primera persona con el botón +.' })));
-  main.append(h('button', { class: 'fab', 'aria-label': 'Añadir persona ACU o ACA', onclick: newAcuDialog }, icon('plus')));
+  main.append(h('button', { class: 'btn primary', onclick: newAcuDialog }, 'Añadir persona'), h('div', { class: 'list-head' }, h('span', { text: 'Responsables de seguridad operacional' })));
+  main.append(list.length ? h('ul', { class: 'cards' }, list) : h('div', { class: 'empty' }, h('p', { text: 'Todavía no hay nadie. Añade a la primera con «Añadir persona».' })));
 }
 
 function renderAcuDetail(p) {
   detailEl.replaceChildren(
     h('div', { class: 'detail-bar' },
-      h('button', { class: 'back', 'aria-label': 'Volver a la lista', onclick: closeDetail }, icon('back'), 'ACU y ACA'),
+      h('button', { class: 'back', onclick: closeDetail }, 'Cerrar'),
       h('h2', { id: 'detail-title' }, h('button', { class: 'name-btn', 'aria-label': `Cambiar nombre de ${p.name}`, onclick: () => nameDialog(p, 'acu') }, p.name)),
       p.nameNote ? h('p', { class: 'name-note', text: `Nota: ${p.nameNote}` }) : null),
     h('div', { class: 'group' }, h('h3', { text: 'Formaciones' }), h('div', { class: 'rows' },
@@ -655,7 +645,7 @@ async function doImport(file) {
 }
 
 async function renderData() {
-  $('#subtitle').textContent = 'Guardados solo en este dispositivo';
+  $('#subtitle').textContent = 'Guardado en este dispositivo';
   const persist = h('p', { class: 'meta-line' });
   main.append(h('h2', { class: 'titulo', text: 'Formación de pilotos' }));
   if (state) renderDataPilots();

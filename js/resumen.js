@@ -36,7 +36,7 @@ const cifra = ({ h }, n, txt, cls, onclick) => h('button', { class: cls, onclick
 
 export function pintaInicio(main, c) {
   const { h, state } = c, flota = F().listo(), today = todayISO();
-  c.subtitulo('Agentes del Medio Natural');
+  c.subtitulo('Guardado en este dispositivo');
   main.classList.remove('ancho');
   if (!state || F().vacio()) { const b = h('div', { class: 'fl bloque' }); b.innerHTML = F().instala(); if (b.firstChild) main.append(b); }
   if (state?.meta.dirty) main.append(h('div', { class: 'banner' }, h('p', { text: 'Hay cambios en Pilotos que no están en ningún Excel.' }), h('button', { class: 'btn small primary', onclick: c.exportaPilotos }, 'Exportar')));
@@ -91,7 +91,7 @@ export function pintaInicio(main, c) {
 export function pintaPatrullas(main, c) {
   const { h, state } = c, flota = F().listo(), today = todayISO();
   main.classList.add('ancho');
-  c.subtitulo('Pilotos y equipos de cada patrulla');
+  c.subtitulo('Pilotos y equipos');
   const caja = h('div', { class: 'dos-col' });
   main.append(caja);
   const pilotos = r => (state?.pilots || []).filter(p => p.unit.trim() && patrolRank(p.unit) === r).sort(compareNames);
