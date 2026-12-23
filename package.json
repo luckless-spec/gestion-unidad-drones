@@ -1,0 +1,6 @@
+{
+  "name": "gestion-unidad-drones",
+  "private": true,
+  "scripts": { "version-app": "node herramientas/version.mjs", "test": "node --test \"pruebas/*.test.mjs\" \"pruebas/*.test.cjs\"" },
+  "devDependencies": { "@xmldom/xmldom": "^0.8.10", "jszip": "^3.10.1", "exceljs": "4.4.0" }
+}

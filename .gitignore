@@ -1,0 +1,7 @@
+node_modules/
+test-output/
+package-lock.json
+*.xls
+*.xlsx
+*.xlsm
+*.csv

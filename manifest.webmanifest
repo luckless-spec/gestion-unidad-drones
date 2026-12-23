@@ -1,0 +1,16 @@
+{
+  "name": "Gestión Unidad de Drones",
+  "short_name": "Gestión UDR",
+  "description": "Pilotos, drones y patrullas de la Unidad de Drones, con los datos guardados solo en el dispositivo.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F4EE",
+  "theme_color": "#1F3A2E",
+  "icons": [
+    { "src": "icons/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <!-- Impide cualquier conexión a otros servidores: los datos no pueden salir del dispositivo -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#1F3A2E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gestión UDR">
+  <title>Gestión Unidad de Drones</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icono-192.png">
+  <link rel="apple-touch-icon" href="icons/icono-180.png">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/flota.css">
+</head>
+<body>
+  <header class="bar">
+    <div><h1 id="title">Unidad de Drones</h1><p id="subtitle"></p></div>
+    <img src="icons/unidad-drones.png" alt="Logo de la Unidad de Drones" width="46" height="46">
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <section id="flota" class="fl" hidden>
+    <nav id="nav" aria-label="Apartados de drones"></nav>
+    <p id="estado" role="status"></p>
+    <div class="cont"><div id="barra"></div><div id="vista"></div></div>
+  </section>
+
+  <section id="detail" class="detail" hidden aria-labelledby="detail-title"></section>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" data-view="inicio" aria-selected="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg><span>Inicio</span></button>
+    <button role="tab" data-view="pilots" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg><span>Pilotos</span></button>
+    <button role="tab" data-view="drones" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg><span>Drones</span></button>
+    <button role="tab" data-view="patrullas" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg><span>Patrullas</span></button>
+    <button role="tab" data-view="data" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 13l3 3 3-3M12 9v7"/></svg><span>Datos</span></button>
+  </nav>
+
+  <input type="file" id="file-import" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+  <input type="file" id="x-file" class="oculto" tabindex="-1" aria-label="Excel de drones" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+  <dialog id="sheet" class="sheet"></dialog>
+  <dialog id="ficha" class="fl" aria-label="Ficha"></dialog>
+  <div id="toast" class="toast" role="alert" aria-live="assertive" hidden></div>
+  <div id="fl-toast" class="fl" role="status" hidden></div>
+
+  <script src="libs/jszip.min.js"></script>
+  <script src="flota/libs.js"></script>
+  <script src="flota/logica.js"></script>
+  <script src="flota/escaner.js"></script>
+  <script src="flota/excel.js"></script>
+  <script src="flota/importar.js"></script>
+  <script src="flota/local.js"></script>
+  <script src="flota/app.js"></script>
+  <script type="module" src="pilotos/vista.js"></script>
+</body>
+</html>
